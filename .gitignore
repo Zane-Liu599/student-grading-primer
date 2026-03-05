@@ -1,2 +1,7 @@
 no-commit/
 node_modules/
+
+# Added entries
+.env
+__pycache__
+.DS_Store

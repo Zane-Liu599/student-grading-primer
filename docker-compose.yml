@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   db:
     image: postgres:15
@@ -9,12 +11,30 @@ services:
     # Data inside the container is lost on restart unless you persist it with a volume.
     ports:
       - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - db-data:/var/lib/postgresql/data
 
   backend:
-    # TODO: you will need to add to this
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_NAME: marksdb
+      DB_USER: marksuser
+      DB_PASSWORD: markspass
+    ports:
+      - "5001:5000"
+    depends_on:
+      - db
 
   frontend:
-    # TODO: you will need to add to this
+    build: ./frontend
+    environment:
+      VITE_API_URL: http://backend:5000
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
 
   automark:
     build: ./automark
@@ -23,3 +43,6 @@ services:
       - db
     profiles:
       - debug
+
+volumes:
+  db-data:
