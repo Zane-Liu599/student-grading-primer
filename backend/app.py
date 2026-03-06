@@ -35,28 +35,27 @@ def create_student():
     return: The created student if successful
     """
 
-    # Getting the request body - replace with your implementation
     student_data = request.json or {}
 
     name = student_data.get("name")
     course = student_data.get("course")
-    # If mark not provided, keep as None. Treat empty string as None.
     mark = student_data.get("mark") if "mark" in student_data else None
     if mark == "":
         mark = None
 
-    # Basic validation: name and course are required non-empty strings
     if not name or not isinstance(name, str) or name.strip() == "":
         return jsonify({"error": "Invalid or missing 'name'"}), 404
     if not course or not isinstance(course, str) or course.strip() == "":
         return jsonify({"error": "Invalid or missing 'course'"}), 404
 
-    # Normalize and validate mark if present
     if mark is not None:
         try:
             mark = int(mark)
         except Exception:
             return jsonify({"error": "'mark' must be an integer or null"}), 404
+        # Validate reasonable range for marks
+        if not (0 <= mark <= 100):
+            return jsonify({"error": "mark must be between 0 and 100"}), 404
 
     try:
         created = db.insert_student(name.strip(), course.strip(), mark)
@@ -86,6 +85,9 @@ def update_student(student_id):
             mark = int(mark)
         except Exception:
             return jsonify({"error": "'mark' must be an integer or null"}), 404
+        # Validate reasonable range for marks on update
+        if not (0 <= mark <= 100):
+            return jsonify({"error": "mark must be between 0 and 100"}), 404
 
     try:
         updated = db.update_student(student_id, name=name, course=course, mark=mark)
